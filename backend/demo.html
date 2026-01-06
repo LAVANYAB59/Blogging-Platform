@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Focus Flow Demo</title>
+<style>
+  /* Basic page layout */
+  :root {
+    --focus-ring-color: #4f46e5; /* indigo-600 */
+    --focus-ring-bg: rgba(79,70,229,0.08);
+    --focus-ring-radius: 10px;
+    --focus-ring-pad: 8px;
+    --focus-ring-transition: 250ms cubic-bezier(.2,.9,.2,1);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    margin: 40px;
+    background: linear-gradient(180deg,#f7f8fc 0%, #ffffff 100%);
+    color: #0f172a;
+    line-height: 1.35;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+    margin-bottom: 12px;
+  }
+  p.lead {
+    margin-top: 0;
+    margin-bottom: 24px;
+    color: #475569;
+  }
+
+  /* Grid of controls */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  .card {
+    padding: 18px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(15,23,42,0.06);
+    border: 1px solid rgba(15,23,42,0.04);
+  }
+
+  label { font-size: 0.9rem; display:block; margin-bottom:8px; color:#0f172a; }
+
+  input[type="text"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #e6e9ef;
+    font-size: 0.95rem;
+    outline: none;
+    background: linear-gradient(#ffffff, #fbfbff);
+  }
+
+  textarea { min-height: 80px; resize:vertical; }
+
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  button, a.btn {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    background: #eef2ff;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--focus-ring-color);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap:8px;
+  }
+  button.primary {
+    background: linear-gradient(180deg,#4f46e5,#4338ca);
+    color: white;
+    box-shadow: 0 6px 18px rgba(79,70,229,0.18);
+  }
+
+  a.small { font-size: .9rem; color:#2563eb; text-decoration: none; }
+
+  /* Focus flow ring (floating highlight) */
+  .focus-flow {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    transition: transform var(--focus-ring-transition), width var(--focus-ring-transition), height var(--focus-ring-transition), border-radius var(--focus-ring-transition), opacity calc(var(--focus-ring-transition) / 1.5);
+    will-change: transform, width, height;
+    opacity: 0;
+    border: 2px solid var(--focus-ring-color);
+    background: var(--focus-ring-bg);
+    border-radius: var(--focus-ring-radius);
+    box-shadow: 0 6px 18px rgba(15,23,42,0.08), 0 0 0 6px rgba(79,70,229,0.06);
+    mix-blend-mode: normal;
+  }
+
+  /* When focusing a very small element (icon button) we make the ring rounder */
+  .focus-flow.round {
+    border-radius: 999px;
+  }
+
+  /* Hidden when there's no focus */
+  .focus-flow.hidden { opacity: 0; transform: translate3d(0,0,0) scale(1); }
+
+  /* Respect prefers-reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    .focus-flow { transition: none; }
+  }
+
+  /* Minimal instructions at bottom */
+  footer.notes {
+    margin-top: 22px;
+    color:#6b7280;
+    font-size: .9rem;
+  }
+</style>
+</head>
+<body>
+  <h1>Focus Flow Demo</h1>
+  <p class="lead">Tab between controls or click them — the single floating focus ring will smoothly follow focus.</p>
+
+  <div class="grid">
+    <div class="card">
+      <label for="name">Name</label>
+      <input id="name" type="text" placeholder="Enter name" />
+
+      <label for="email" style="margin-top:12px;">Email</label>
+      <input id="email" type="text" placeholder="you@example.com" />
+
+      <div style="margin-top:12px;" class="row">
+        <button class="primary">Save</button>
+        <button>Cancel</button>
+        <a href="#" class="btn">Learn</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="select">Choose option</label>
+      <select id="select">
+        <option>Option A</option>
+        <option>Option B</option>
+        <option>Option C</option>
+      </select>
+
+      <label style="margin-top:12px;">Short row</label>
+      <div class="row" style="margin-top:6px;">
+        <button aria-pressed="false">One</button>
+        <button aria-pressed="false">Two</button>
+        <button aria-pressed="false">Three</button>
+      </div>
+
+      <a class="small" href="#" style="display:block;margin-top:12px;">A small link</a>
+    </div>
+
+    <div class="card">
+      <label for="bio">Bio</label>
+      <textarea id="bio" placeholder="Say something..."></textarea>
+
+      <div style="margin-top:12px;">
+        <label>Actions</label>
+        <div class="row" style="margin-top:8px;">
+          <button>Draft</button>
+          <button class="primary">Publish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="notes">
+    Tip: Use Tab/Shift+Tab to move focus. The effect respects reduced motion preferences.
+  </footer>
+
+  <!-- Floating focus element (moved/resized by JS) -->
+  <div id="focusFlow" class="focus-flow hidden" aria-hidden="true"></div>
+
+<script>
+  // Focus Flow script
+  (function () {
+    const focusEl = document.getElementById('focusFlow');
+    const FOCUS_PADDING = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--focus-ring-pad')) || 8;
+
+    // Which elements to observe for focus; include buttons, anchors with href, inputs, selects, textareas
+    const focusableSelector = [
+      'a[href]',
+      'button:not([disabled])',
+      'input:not([disabled])',
+      'select:not([disabled])',
+      'textarea:not([disabled])',
+      '[tabindex]:not([tabindex="-1"])'
+    ].join(',');
+
+    let activeTarget = null;
+    let hideTimeout = null;
+
+    // Utility to compute the target rect in page coordinates
+    function getTargetRect(el) {
+      const rect = el.getBoundingClientRect();
+      // convert viewport rect to document coordinates for fixed overlay
+      const docX = window.scrollX || window.pageXOffset;
+      const docY = window.scrollY || window.pageYOffset;
+      return {
+        left: rect.left + docX,
+        top: rect.top + docY,
+        width: Math.max(4, rect.width),
+        height: Math.max(4, rect.height)
+      };
+    }
+
+    // Apply focus ring to element
+    function showFocusFor(el) {
+      if (!el) return hideFocus();
+
+      activeTarget = el;
+
+      // For elements that are visually small (icons), we'll make ring round
+      const rect = getTargetRect(el);
+
+      const pad = FOCUS_PADDING;
+      const left = rect.left - pad;
+      const top = rect.top - pad;
+      const width = rect.width + pad * 2;
+      const height = rect.height + pad * 2;
+
+      // Decide if round should be used (rough heuristic: if element roughly square & small)
+      const isRound = Math.min(width, height) < 56 && Math.abs(width - height) < 28;
+
+      focusEl.classList.toggle('round', isRound);
+      focusEl.classList.remove('hidden');
+
+      // Use transform for position (transform: translate3d) and set width/height
+      focusEl.style.width = width + 'px';
+      focusEl.style.height = height + 'px';
+      focusEl.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+
+      // handle opacity/visibility quickly (avoid flicker)
+      focusEl.style.opacity = '1';
+      if (hideTimeout) { clearTimeout(hideTimeout); hideTimeout = null; }
+    }
+
+    function hideFocus() {
+      activeTarget = null;
+      // gentle fade-out
+      focusEl.style.opacity = '0';
+      // add hidden class after transition finishes so keyboard focus isn't obscured
+      if (hideTimeout) clearTimeout(hideTimeout);
+      hideTimeout = setTimeout(() => {
+        if (!activeTarget) focusEl.classList.add('hidden');
+      }, 220);
+    }
+
+    // Keep the ring in correct place when the page scrolls/resizes
+    function updateOnScroll() {
+      if (!activeTarget) return;
+      // If target removed from DOM, hide
+      if (!document.contains(activeTarget) || !(activeTarget.offsetWidth || activeTarget.offsetHeight)) {
+        hideFocus();
+        return;
+      }
+      showFocusFor(activeTarget);
+    }
+
+    // When a focusable element receives focus, show ring
+    document.addEventListener('focusin', (e) => {
+      const t = e.target;
+      if (!t || !t.matches) return;
+      if (t.matches(focusableSelector)) {
+        showFocusFor(t);
+      } else {
+        hideFocus();
+      }
+    });
+
+    // When clicking elements, also show ring (mouse users)
+    document.addEventListener('mousedown', (e) => {
+      const t = e.target.closest(focusableSelector);
+      if (t) {
+        // Wait a tick for browser focus to move, then show
+        requestAnimationFrame(() => showFocusFor(t));
+      }
+    });
+
+    // If user navigates away from focusable items, hide
+    document.addEventListener('focusout', (e) => {
+      // small timeout to allow focus to move to another control
+      setTimeout(() => {
+        if (!document.activeElement || !document.activeElement.matches(focusableSelector)) {
+          hideFocus();
+        }
+      }, 10);
+    });
+
+    // reposition on scroll/resize and on window zoom
+    window.addEventListener('scroll', throttle(updateOnScroll, 50), true);
+    window.addEventListener('resize', throttle(updateOnScroll, 80));
+
+    // Basic throttle util
+    function throttle(fn, wait) {
+      let last = 0, timeout = null;
+      return function () {
+        const now = Date.now();
+        const args = arguments;
+        const ctx = this;
+        const remaining = wait - (now - last);
+        if (remaining <= 0) {
+          if (timeout) { clearTimeout(timeout); timeout = null; }
+          last = now;
+          fn.apply(ctx, args);
+        } else if (!timeout) {
+          timeout = setTimeout(() => {
+            last = Date.now();
+            timeout = null;
+            fn.apply(ctx, args);
+          }, remaining);
+        }
+      };
+    }
+
+    // Respect prefers-reduced-motion: if reduce, don't animate — just show a simple outline on :focus
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches) {
+      // Remove the floating element, fallback to native outline styles
+      if (focusEl && focusEl.parentNode) focusEl.parentNode.removeChild(focusEl);
+
+      // Add accessible focus styles
+      const style = document.createElement('style');
+      style.textContent = `
+        ${focusableSelector} { outline: none; box-shadow: none; }
+        ${focusableSelector}:focus { outline: 3px solid rgba(79,70,229,0.28); border-radius: 8px; }
+      `;
+      document.head.appendChild(style);
+    }
+
+    // Initial state: hide
+    focusEl.classList.add('hidden');
+
+    // Ensure keyboard-only users get a visible indicator when tabbing:
+    // (This isn't required because we're following focusin/focusout, but we add a class to <body> to show focus outlines for keyboard nav if needed)
+    // OPTIONAL: you could toggle a 'user-is-tabbing' class to body by listening to keydown/tab events.
+  })();
+</script>
+</body>
+</html>
